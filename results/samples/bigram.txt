@@ -1,0 +1,78 @@
+===== bigram | temperature=0.8 =====
+I herilly CENThin haXNor o. meritertl outan t hor'lve ale, t dE he? we wenathse os cheshadd worn hedil cor s theca!
+
+
+Hill'dathureenos mon s t wes, CEdis?
+Anhmyoowanevet I aindanous we ce y:
+
+S: tad?
+
+
+
+HAnd four fomy. G the thin y y ditheave anor thayou gn INGoor woushe becaleere s cat s w hisoled gnodrend m inghe'tilis thome tMES:
+
+USo lawope d fe, n
+
+An tilorous timy ous hitar fer ghere d ay, toa hitis d o bus;
+TEDUhat alolougr: mathathyourer ve th ofort n thurerr:
+S:
+HAJUSarr b,
+
+Shalityoure k
+I ner mathave;
+S INoore the teng mer nd etthsheathe, I wath, s t, n,
+Buthof comyt whe f -th be bjuicrd uld, he s titor ansthame bl th'sh oridind touDu
+Ther pa pe mprode tRENVIO,
+TENorouby teredrean al t Du me alle he page toinoke onde ard the sestom pond oud s Buenoftif.
+
+
+Wh s heandiser ther couguthe wigitK:
+Tior se, w.
+Theacoir'th l h it cavithachwind
+Plir y wownQUCI ceTy lis aie math the ther thatothacer toves souratulowa bernghoure hat the yoburer:
+NGOLARINT:
+
+WhanWhere henonolithonderen.
+
+===== bigram | temperature=1.0 =====
+IESCI lly CENThig haXNor o. merit.
+bl outan RKI:
+THve ale,
+TUCE he? we wenathse.
+
+vimeshadd worn hedil cor s thecLIO,
+Hill'dathurehio! mon s tUSeo, CEdis?
+Anhmyoowt hotULA aindanous 3 menoy:
+
+angrad?
+
+S d thefour fomZA G es?
+ADin ys aritheave anorkithyou gn INGoor.
+DWhes becy eerexpacatose myoud thagnogrth p tinghe'tilis tXENCEXMES:
+
+USo zewope dvee, n
+
+An tilorois fimy,
+LK:hitargfer, hereld ay, toa hiCENI fo bus;
+iloohat alolougr: mathalimourer.
+Andarofort n e;PROL3:
+S:
+HuJUzerr, womun -I y
+SoMAk
+I nerorathave;
+S INooreethe tengrecom heetthsheathe, I wath, s t, GRINotets comyt:
+Bu f -th be bjuicrd uld, he s titorsanstinoptod th'shr andiNu tofau
+Ther pa pefames e tRENVIO,
+TENorouk he EThrof, alst Du ? fais sh pp, poveatoke ond; jure genorstom qunco bens Buenoftif.
+
+
+Wh -bee'sod G theCARIfogucke wigitK:
+ICor we, ly
+Toracoir'th l h it cavith chwind
+Plir y wownQUJulceTy lis?
+Yeveat Cay e mys IOFO:
+MacLI tovessureratulowa qurnk, CAThalt the yobsher:
+NGOLARIXT:
+
+Wh ar tre henonolithondesen.
+

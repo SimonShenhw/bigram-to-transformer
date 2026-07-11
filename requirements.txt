@@ -1,0 +1,6 @@
+# Core dependencies / 核心依赖
+# Any recent PyTorch works; models are small enough for CPU (a few minutes each)
+# or any GPU. Developed with torch 2.11 + CUDA 13.0.
+torch>=2.0
+matplotlib>=3.7
+jupyter
