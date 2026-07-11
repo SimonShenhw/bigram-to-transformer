@@ -1,36 +1,27 @@
-# Written Reflection
+# Final Reflection
 
-<!-- ⚠️ TODO(Shen Haowei): 这个文件必须由你亲自撰写 —— 它是 rubric 里真正考察个人理解的部分，
-     也是 ai_use_summary.md 里承诺"学生本人完成"的部分。
-     下面的小标题对应作业要求的分析问题，每个标题下的引导问题只是提示，写完请删掉注释。 -->
+> **Instructor's question:** After comparing bigram, non-transformer, and transformer models,
+> what do you think makes transformers powerful for language modeling?
 
-## Which model performed best?
+<!-- ⚠️ TODO(Shen Haowei): 这一节必须由你亲自撰写（中文草稿→润色也行，但观点得是你的）。
+     建议 200–400 词。下面是你自己项目里可以引用的证据清单（不是答案，是素材）——写完删掉注释。
 
-<!-- 参考 results/results_table.md 的 val loss 与 bits/char；
-     说明"最好"在同参数量(~1M)与放大规模(~10M)两个设定下是否一致。 -->
+     你手里比"标准答案"更强的素材：
+     - loss 视角的反直觉发现：~1M 同参数下 LSTM val 几乎打平（1.523 vs 1.513），
+       早停视角 LSTM 的 best (1.481@2500) 甚至更好 → "attention 更强"不能只从 loss 讲
+     - 那 transformer 强在哪（你的数据支持的三点）：
+       a) 结构保持：speaker-line 36.4% vs LSTM 18.5%；样本里同剧角色阵容一致（Coriolanus 人物同框）
+          ← 任意两位置路径长度=1、无固定大小状态瓶颈
+       b) 训练并行：同预算快 ~1.6×（GPU 上时间维并行 vs 递归串行）
+       c) 规模稳定性：附录里 lstm-8M 灾难性过拟合（best 1.468 → final 2.039），
+          transformer-10M 全程稳定到 1.491 —— 随规模持续获益的是 attention 架构
+     - attention map 亲眼所见：block 0 对角局部注意 → block 3 回看 "ROMEO:" 锚点，
+       没人告诉模型说话人标签重要，它自己学出来的
+     - 对照组的意义：bigram 的平台期证明"架构上限"真实存在（信息论下限，不是没训好）
+-->
 
-## Which model trained fastest?
+*(write your reflection here)*
 
-<!-- 训练时间表格直接给出答案，但值得讨论：bigram 为什么快？
-     LSTM 与 transformer 的耗时差异在 GPU 上主要来自什么（时间维并行 vs 串行）？ -->
+## Optional: anything else I want to note
 
-## Which model generated the most realistic text?
-
-<!-- 结合 results/samples/ 的样本与两个客观指标（valid-word %、speaker-line %）。
-     "真实"分两层：局部拼写/语法 vs 长程剧本结构，三个模型分别停在哪一层？ -->
-
-## What did the transformer improve compared to the other models?
-
-<!-- 从"任意两位置路径长度=1"与"没有固定大小状态瓶颈"两点出发，
-     对照你在样本里实际观察到的现象（说话人标签、对话轮次、空行结构）。 -->
-
-## Was the improvement worth the added complexity?
-
-<!-- 引用 notebook 5e 的效率分析（Δval loss per 100K params / per second）。
-     "值不值"取决于场景：如果只需要局部统计，bigram 是不是够了？ -->
-
-## What did I learn about attention?
-
-<!-- 结合 results/attention_map.png：你看到了哪些可解释的模式
-     （对角局部带？空格/冒号锚点？首尾 block 的差异？）
-     以及附录"容量 vs 架构"实验对你理解 attention 的意义。 -->
+<!-- 可选：项目中让你意外的地方、如果重做会改什么、对课程内容的连接等。不需要可整节删除。 -->
