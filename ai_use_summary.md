@@ -45,19 +45,18 @@ out was itself part of what I learned.
 
 ## What I did myself
 
-<!-- ⚠️ TODO(Shen Haowei): 只保留真实发生的条目，按需增删 —— 这一节的诚实性是这 5 分的核心。 -->
-
 - Set the project constraints and made every framework decision listed above.
-- Reviewed and ran the notebook end to end on my own machine; verified the results
-  (e.g. the neural bigram converging to the count-based analytic value ≈2.48, and the
+- Ran the full notebook end to end on my own machine and reviewed the outputs; verified the
+  results (e.g. the neural bigram converging to the count-based analytic value ≈2.48, and the
   10M transformer's val loss ≈1.49 matching published nanoGPT references).
 - Drafted the entire reflection myself (thesis choice, evidence interpretation, mechanism
   explanation written from memory, personal takeaways); the English in `reflection.md` is an
   AI-polished translation of my draft, with the technical corrections described above.
-- <!-- 如果你修改过任何代码/超参/文字，在这里列出具体改动 -->
 
 ## What I understood vs. what I relied on AI for
 
-<!-- ⚠️ TODO(Shen Haowei): 用你自己的话写 2-4 句，例如：
-     哪些部分你可以脱离 AI 独立重写（如 bigram/训练循环），
-     哪些部分 AI 帮你节省了时间但你已理解原理（如 attention 的 QKV 实现细节）。 -->
+I can rewrite the bigram model and the shared training loop from scratch unaided. I understand
+the QKV mechanism and why path length matters — I explained both from memory in my reflection
+draft, and the explanation survived fact-checking with only wording-level fixes. What I relied
+on AI for was speed (turning the agreed design into working code in one pass), catching my
+misattribution of the scaled-up LSTM's failure mode, and English polish.
