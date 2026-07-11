@@ -3,25 +3,52 @@
 > **Instructor's question:** After comparing bigram, non-transformer, and transformer models,
 > what do you think makes transformers powerful for language modeling?
 
-<!-- ⚠️ TODO(Shen Haowei): 这一节必须由你亲自撰写（中文草稿→润色也行，但观点得是你的）。
-     建议 200–400 词。下面是你自己项目里可以引用的证据清单（不是答案，是素材）——写完删掉注释。
+This comparison changed what I expected the answer to be. Going in, I assumed the transformer
+would simply win on the headline metric. It did not: at matched capacity (~1M parameters), the
+LSTM essentially tied it on validation loss (1.523 vs 1.513). What I now think is that the
+transformer's power lives mostly in things that average cross-entropy is nearly blind to.
+Character-level loss is dominated by local regularities — spelling, frequent character
+combinations — so a model can score well on it while failing at document structure. The bigram
+made the mirror-image point just as clearly: with a one-character context it plateaued at 2.52,
+essentially at its information-theoretic floor (count-based reference: 2.48). No optimizer or
+parameter count can rescue an architecture whose input simply carries too little information.
 
-     你手里比"标准答案"更强的素材：
-     - loss 视角的反直觉发现：~1M 同参数下 LSTM val 几乎打平（1.523 vs 1.513），
-       早停视角 LSTM 的 best (1.481@2500) 甚至更好 → "attention 更强"不能只从 loss 讲
-     - 那 transformer 强在哪（你的数据支持的三点）：
-       a) 结构保持：speaker-line 36.4% vs LSTM 18.5%；样本里同剧角色阵容一致（Coriolanus 人物同框）
-          ← 任意两位置路径长度=1、无固定大小状态瓶颈
-       b) 训练并行：同预算快 ~1.6×（GPU 上时间维并行 vs 递归串行）
-       c) 规模稳定性：附录里 lstm-8M 灾难性过拟合（best 1.468 → final 2.039），
-          transformer-10M 全程稳定到 1.491 —— 随规模持续获益的是 attention 架构
-     - attention map 亲眼所见：block 0 对角局部注意 → block 3 回看 "ROMEO:" 锚点，
-       没人告诉模型说话人标签重要，它自己学出来的
-     - 对照组的意义：bigram 的平台期证明"架构上限"真实存在（信息论下限，不是没训好）
--->
+Three observations from my own results convinced me:
 
-*(write your reflection here)*
+**Structure, not spelling.** At near-identical loss, the transformer preserved the play's
+long-range format far better: 36.4% vs 18.5% well-formed speaker lines, and a consistent cast
+of characters from the same play within a single sample. The attention maps show *how*: early
+blocks learned local, near-diagonal attention, while deeper blocks learned to look back at
+`ROMEO:`-style anchor positions — nobody told the model that speaker tags matter; that
+hierarchy emerged from data alone.
 
-## Optional: anything else I want to note
+**Hardware fit.** With identical data and budget, the transformer trained ~1.6× faster. During
+training, attention has no sequential dependency across the time dimension — the whole context
+window turns into parallel matrix multiplications — while recurrence must walk the sequence
+step by step, so its time axis cannot be parallelized. (Generation remains autoregressive for
+both.)
 
-<!-- 可选：项目中让你意外的地方、如果重做会改什么、对课程内容的连接等。不需要可整节删除。 -->
+**Scaling behavior.** Scaled roughly 10×, the two architectures diverged sharply: the LSTM
+overfit catastrophically under the fixed budget (best val 1.468 mid-training, final 2.039),
+while the transformer stayed stable and improved to 1.491. Part of this is regularization
+structure — dropout at every attention matrix and feedforward layer, versus a single
+inter-layer dropout site in `nn.LSTM` — but being easy to regularize is itself a property of
+the architecture.
+
+Mechanistically, I read attention as *data-dependent routing*. Each position emits a query
+("what am I looking for?"); every earlier position offers a key ("what do I contain?") and a
+value ("the content I carry"). The softmax over query–key dot products produces mixing weights
+that change with the input — unlike a conventional layer, whose weights are fixed after
+training regardless of what the input says. Just as important, information from k steps back
+no longer has to survive k recurrent updates squeezed through a fixed-size hidden state, where
+it tends to decay or get overwritten: any two positions are one matrix multiplication apart,
+which also keeps the gradient path between them short.
+
+Two personal takeaways. First, nearly identical losses produced visibly different text — the
+LSTM's samples were locally well-spelled but structurally adrift, while the transformer held
+the script format — so I no longer treat a single scalar loss as the final word on a generative
+model; structural metrics belong in the evaluation. Second, if I redid the project, I would
+replace the character vocabulary with a small BPE subword tokenizer (~2K merges) to watch how
+the bigram transition table sparsifies as the vocabulary grows, and to test whether coarser
+tokens effectively extend the LSTM's usable context; I would also try BF16 mixed-precision
+training to see how much of the throughput gap between the two architectures persists.

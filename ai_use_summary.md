@@ -32,6 +32,17 @@ The markdown explanations in the notebook (what the bigram ignores, why LSTM sti
 with long dependencies, what each transformer component does) were drafted by Claude and
 reviewed by me against the course material.
 
+**4. Reflection — my draft, AI-checked and polished.**
+I wrote the reflection as a structured Chinese draft: I chose the thesis, selected and
+interpreted each piece of evidence, explained the attention mechanism from memory as a
+self-test, and wrote the personal takeaways. Claude then fact-checked my draft and corrected
+several technical overclaims before translating it into the polished English in
+`reflection.md` — e.g. I had attributed the scaled-up LSTM's failure to "representation
+bottleneck / gradient instability," where the training curves actually show plain overfitting
+(train 0.46 vs val 2.04), and I had said attention "removes time dependency" without limiting
+that claim to training (generation is still autoregressive). Having those corrections pointed
+out was itself part of what I learned.
+
 ## What I did myself
 
 <!-- ⚠️ TODO(Shen Haowei): 只保留真实发生的条目，按需增删 —— 这一节的诚实性是这 5 分的核心。 -->
@@ -40,7 +51,9 @@ reviewed by me against the course material.
 - Reviewed and ran the notebook end to end on my own machine; verified the results
   (e.g. the neural bigram converging to the count-based analytic value ≈2.48, and the
   10M transformer's val loss ≈1.49 matching published nanoGPT references).
-- Wrote `reflection.md` — the qualitative analysis and everything in it — entirely myself.
+- Drafted the entire reflection myself (thesis choice, evidence interpretation, mechanism
+  explanation written from memory, personal takeaways); the English in `reflection.md` is an
+  AI-polished translation of my draft, with the technical corrections described above.
 - <!-- 如果你修改过任何代码/超参/文字，在这里列出具体改动 -->
 
 ## What I understood vs. what I relied on AI for
