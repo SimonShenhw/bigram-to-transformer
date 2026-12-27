@@ -67,10 +67,14 @@ with detailed bilingual (EN/中文) comments on every part.
 Identical for all models: same data and contiguous 90/10 split (validation = truly unseen
 "future" text), same vocabulary, batch 64 × context 256, AdamW at the same learning rate,
 **fixed 5000-step budget** (not train-to-convergence — the loss curves show each model's
-plateau), the same re-seeded training-batch sequence, the same fixed evaluation batches
-(seed 42), the same generation protocol (same prompt, temperatures 0.8/1.0, 1000 chars, fixed
-seed), and training time measured excluding evaluation, on the same GPU (RTX 5090; every model
-here also trains on CPU in minutes).
+plateau), the same fixed evaluation batches (seed 42), the same generation protocol (same
+prompt, temperatures 0.8/1.0, 1000 chars, fixed seed), and training time measured excluding
+evaluation on the same GPU (RTX 5090).
+
+With NVIDIA CUDA, dropout runs on the GPU while batch sampling runs on the CPU, so resetting
+the seed gives each model the same training batches in the same order. On CPU, dropout and
+batch sampling share a random number generator, so the models see different training batches.
+Evaluation batches stay fixed on both devices.
 
 ## 6. Results
 
@@ -206,9 +210,16 @@ bigram-to-transformer/
 
 ```bash
 pip install -r requirements.txt
-jupyter notebook Shen_Haowei_AAI6620_Midterm.ipynb   # Run All (top to bottom)
+jupyter notebook Shen_Haowei_AAI6620_Midterm.ipynb
 ```
 
-Runs on any GPU (~15 min total for all five models on an RTX 5090, including evaluation) or
-CPU (small models a few minutes each; the two appendix models are optional and can be skipped
-on CPU).
+Choose **Run All** to run the notebook from top to bottom, including both appendix models.
+For the three main models only, run through the code cell that begins with
+`# 5e. Was the improvement worth the complexity?` and stop before
+**6. Appendix — capacity vs architecture**. The appendix table and plots need results from
+both additional training runs.
+
+The notebook uses an NVIDIA GPU when CUDA is available (~15 min for all five models on an
+RTX 5090, including evaluation). Otherwise it runs on CPU, including on Macs with Apple GPUs.
+On CPU, going by the time per step, expect tens of minutes for the LSTM and up to an hour or
+more for the small Transformer.
