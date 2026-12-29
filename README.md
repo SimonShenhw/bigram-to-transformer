@@ -8,8 +8,9 @@ AAI6620 Midterm Project — Shen Haowei
 ## 1. What NLP task did I solve?
 
 Character-level language modeling: **given previous text, predict the next character.**
-All three models are trained and evaluated on exactly the same task, data, and protocol, so
-that every difference in the results is attributable to *architecture* — not to setup choices.
+All three models are trained on the same data for the same number of steps and evaluated the
+same way, so they can be compared directly on this task. Their sizes differ, though, so not
+every gap comes from *architecture* alone.
 
 ## 2. What dataset did I use?
 
@@ -18,20 +19,20 @@ It is included at `data/input.txt`; `data/get_data.py` re-downloads it if missin
 
 Why this dataset: it is small enough to train everything on a laptop or Colab, and it has
 well-known published reference numbers (Karpathy's nanoGPT lecture), which let me
-**sanity-check my implementation**: my count-based bigram gives val loss ≈ 2.48 and my 10M
-transformer reaches ≈ 1.49 — both matching the published references.
+**sanity-check my implementation**: my count-based bigram gives val loss ≈ 2.48, and my 10M
+transformer's best val loss is 1.4768, close to the 1.4697 in the nanoGPT README.
 
 ## 3. What three models did I compare?
 
 | # | Model | Parameters | Context used |
 |---|---|---|---|
 | 1 | **Bigram** (`nn.Embedding(65, 65)` logit table) | 4,225 | exactly 1 character |
-| 2 | **LSTM** (embedding 128 → 2-layer LSTM 256 → head) | 946,625 | 256-char window |
+| 2 | **LSTM** (embedding 128 → 2-layer LSTM 256 → head) | 946,625 | 256-char window; carries its state forward when generating |
 | 3 | **Small Transformer** (GPT-style: 4 layers × 4 heads, d=128) | 841,281 | 256-char window |
 
-The LSTM and transformer are deliberately **parameter-matched (~1M)** so their comparison
-isolates architecture from capacity. An appendix scales *both* architectures to ~10M params
-to test whether the transformer's advantage is architectural or just capacity (see §8).
+I chose an LSTM and a transformer with **similar parameter counts (~1M each)**.
+In the appendix, I scale both up to ~10M parameters to see how the gap changes
+under the same training budget (see §8).
 
 ## 4. How does each model work?
 
@@ -40,8 +41,8 @@ logits for the next character. It uses *only* the identity of the current charac
 everything before it — words, syntax, the play's structure. Its loss floor is the conditional
 entropy of the bigram distribution itself; no amount of training or parameters can push past
 that. I also implemented the classical **count-based** version (n-gram + Laplace smoothing) as
-an analytic reference — the gradient-trained neural bigram converges to nearly the same value,
-confirming that SGD on cross-entropy simply recovers the count statistics.
+an analytic reference: it scores 2.4819 on the validation set, and the gradient-trained neural
+bigram ends close to it, at 2.5175, still improving slightly when training stops.
 
 **LSTM.** Reads text sequentially and maintains a hidden state (h, c): a *learned, fixed-size
 summary of the entire prefix*. Gates (forget/input/output) control what to keep, mitigating
@@ -99,14 +100,15 @@ degrades. On loss alone the two ~1M architectures are close to a tie; the transf
 edge at this scale is **stability under continued training, speed, and structure retention**
 (and, as §8 shows, scaling behavior).
 
-**Which model trained fastest?** The bigram (≈8 s) — it plateaus almost immediately, but at a
-much higher loss: that flat curve is its architectural ceiling, not a training failure.
+**Which model trained fastest?** The bigram (≈8 s). Its curve flattens at a much higher loss,
+although it was still creeping down at step 5000. That ceiling is architectural, not a training
+failure: even the bigram built directly from the counts only reaches 2.48.
 
 **Which model generated the most realistic text?** The transformer. Generated samples for every
 model are in [`results/samples/`](results/samples/). Two objective metrics on the T=0.8 samples
-back the subjective ratings: *valid-word ratio* (fraction of generated words that exist in the
-corpus — measures local quality) and *speaker-line ratio* (fraction of lines that are proper
-`ROMEO:`-style tags — measures long-range structure). The bigram produces English-like letter
+back the subjective ratings: *valid-word ratio* (share of generated words that appear in the
+corpus) and *speaker-line ratio* (share of nonempty lines that look like `ROMEO:`-style tags; the
+odd line of dialogue matches too). The bigram produces English-like letter
 salad; the LSTM produces real words and verse-shaped lines; the transformer additionally keeps
 the play *format* — speaker tags, dialogue turns, blank lines between blocks.
 
@@ -118,9 +120,9 @@ A short flavor of each (temperature 0.8):
 >
 > **transformer**: `LUCIO: / You have not a great so seem'd. // VOLUMNIA: / A disdom against the world's life and down. // COMINIUS: / I do not love till me.`
 
-Note the transformer detail: Volumnia, Cominius and Menenius all appear together in its sample —
-a consistent cast from the *same play* (Coriolanus), which is long-range coherence no 1-character
-or squeezed-state context can provide.
+In the transformer's sample, Volumnia, Cominius and Menenius all come from the same play
+(*Coriolanus*). The sample also includes `LUCIO:` and `First Keeper:`, so only part of
+the cast fits that play.
 
 ## 7. What did attention improve?
 
@@ -146,7 +148,7 @@ Scaling **both** architectures ~10× (same 5000-step protocol, lr 3e-4 for both)
 | Model | Params | Train Loss | Val Loss | Time | Note |
 |---|---|---|---|---|---|
 | lstm-8M | 8,344,769 | 0.4594 | **2.0393** | 156.9 s | catastrophic overfitting (best val 1.4677 @ step 1750, then rises) |
-| transformer-10M | 10,788,929 | 1.0493 | **1.4906** | 317.4 s | best model overall; matches nanoGPT reference ≈1.49 |
+| transformer-10M | 10,788,929 | 1.0493 | **1.4906** | 317.4 s | lowest final val loss; best 1.4768 at step 4500 (nanoGPT README: 1.4697) |
 
 ![appendix loss curves](results/loss_curves_appendix.png)
 
@@ -161,9 +163,9 @@ The honest, nuanced reading:
   carries dropout at every attention matrix, projection, and FFN, while `nn.LSTM` only offers
   one inter-layer dropout site. The attention architecture scales gracefully on 1 MB of data;
   the recurrent one needs early stopping to survive at that size.
-- **Was the improvement worth the added complexity?** Per unit of *training time*, yes
-  unambiguously (the transformer reached a better val loss in ~60% of the time; ≈0.013 nats
-  improvement over the bigram per training-second vs ≈0.008 for the LSTM). Per *parameter*,
+- **Was the improvement worth the added complexity?** On this GPU, yes. The transformer took
+  ~60% as long as the LSTM and improved on the bigram's validation loss by ≈0.013 nats
+  per extra second of training, vs ≈0.008 for the LSTM. Per *parameter*,
   the two ~1M models are similar. The strongest argument for the added complexity is the
   appendix: attention is the architecture that keeps paying off as you scale.
 
@@ -171,8 +173,9 @@ The honest, nuanced reading:
 
 Findings summary (personal reflection in [`reflection.md`](reflection.md)):
 
-- An architecture's ceiling is real: the bigram converges fast and then *cannot* improve —
-  its limit is information-theoretic, not optimization-related.
+- An architecture's ceiling is real: a bigram sees one character at a time, so more training
+  could only bring it down to about 2.48 — its limit is information-theoretic, not
+  optimization-related.
 - Recurrence buys most of the headline loss improvement (2.52 → 1.52); attention's edge at
   equal capacity shows up less in loss than in *structure retention*, *training speed*, and
   *scaling behavior*.
