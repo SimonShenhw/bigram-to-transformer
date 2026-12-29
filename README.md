@@ -186,7 +186,8 @@ Findings summary (personal reflection in [`reflection.md`](reflection.md)):
 See [`ai_use_summary.md`](ai_use_summary.md). In short: I designed the project framework in an
 explicit discussion phase with Claude (making every design decision myself), Claude drafted the
 implementation to that agreed spec, and I reviewed, ran, and verified everything — including
-checking results against published reference numbers. The written reflection is entirely my own.
+checking results against published reference numbers. I drafted the written reflection myself in
+Chinese; Claude fact-checked it and polished the English translation.
 
 ## Repository structure & how to run
 
